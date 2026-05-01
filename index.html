@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>MechGo Mobile</title>
+    <meta
+      name="description"
+      content="A mobile-first MechGo roadside mechanic app prototype for booking nearby help fast."
+    />
+    <meta name="theme-color" content="#101820" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="icon" href="assets/mechgo-mobile-icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="auth-shell" id="authShell" aria-label="MechGo sign in">
+      <section class="auth-hero">
+        <div class="mobile-brand">
+          <span class="mobile-brand-mark">M</span>
+          <span>
+            <strong>MechGo</strong>
+            <small>Roadside mechanics on demand</small>
+          </span>
+        </div>
+        <div>
+          <p class="eyebrow">Get moving again</p>
+          <h1>Book trusted roadside help from your phone.</h1>
+          <p class="auth-copy">
+            Sign in to see nearby mechanics, upfront estimates, saved vehicles, and live booking updates.
+          </p>
+        </div>
+      </section>
+
+      <section class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Account mode">
+          <button class="auth-tab is-active" type="button" data-auth-mode="signin">Sign in</button>
+          <button class="auth-tab" type="button" data-auth-mode="create">Create account</button>
+        </div>
+
+        <form class="auth-form" id="signinForm" data-auth-panel="signin">
+          <label>
+            Email
+            <input id="signinEmail" type="email" value="driver@mechgo.app" autocomplete="email" required />
+          </label>
+          <label>
+            Password
+            <input id="signinPassword" type="password" value="roadside123" autocomplete="current-password" required />
+          </label>
+          <button class="primary-action wide-action" type="submit">Sign in</button>
+          <button class="link-action" type="button" id="forgotPasswordButton">Forgot password?</button>
+        </form>
+
+        <form class="auth-form" id="createForm" data-auth-panel="create" hidden>
+          <label>
+            Full name
+            <input id="createName" type="text" placeholder="Jordan Rivera" autocomplete="name" required />
+          </label>
+          <label>
+            Email
+            <input id="createEmail" type="email" placeholder="you@example.com" autocomplete="email" required />
+          </label>
+          <label>
+            Phone
+            <input id="createPhone" type="tel" placeholder="(555) 012-0199" autocomplete="tel" required />
+          </label>
+          <label>
+            Password
+            <input id="createPassword" type="password" placeholder="10+ characters" autocomplete="new-password" required />
+          </label>
+          <button class="primary-action wide-action" type="submit">Create account</button>
+        </form>
+
+        <div class="auth-divider"><span>or continue with</span></div>
+
+        <div class="oauth-grid">
+          <button class="oauth-button" type="button" data-provider="Google">
+            <span class="provider-dot google-dot">G</span>
+            Google
+          </button>
+          <button class="oauth-button" type="button" data-provider="Apple">
+            <span class="provider-dot apple-dot">A</span>
+            Apple
+          </button>
+        </div>
+
+        <p class="auth-legal">
+          By continuing, you agree to MechGo's terms, privacy rules, and roadside safety policy.
+        </p>
+      </section>
+    </main>
+
+    <main class="app-shell" id="appShell" data-screen="home" hidden>
+      <header class="app-header">
+        <button class="icon-button" type="button" aria-label="Open settings" data-open-settings>
+          <span class="icon-bars"></span>
+        </button>
+        <div class="location-chip" aria-label="Current service location">
+          <span class="pin-dot"></span>
+          <span>
+            <strong id="currentLocation">Austin, TX</strong>
+            <small>Service location</small>
+          </span>
+        </div>
+        <button class="icon-button alert-button" type="button" aria-label="Open notifications">
+          <span class="icon-bell"></span>
+        </button>
+      </header>
+
+      <section class="hero-panel">
+        <div>
+          <p class="eyebrow">Roadside help nearby</p>
+          <h1>What does your car need?</h1>
+        </div>
+        <a class="safety-link" href="#support">Safety</a>
+      </section>
+
+      <section class="search-panel" aria-label="Request roadside help">
+        <label class="search-box">
+          <span class="icon-search"></span>
+          <input id="locationInput" type="text" value="Austin, TX" autocomplete="street-address" />
+        </label>
+
+        <div class="service-grid" id="serviceGrid" aria-label="Service types"></div>
+
+        <div class="urgency-row" aria-label="Urgency">
+          <button class="urgency-pill is-active" type="button" data-urgency="now">Now</button>
+          <button class="urgency-pill" type="button" data-urgency="today">Today</button>
+          <button class="urgency-pill" type="button" data-urgency="schedule">Schedule</button>
+        </div>
+      </section>
+
+      <section class="map-strip" aria-label="Nearby mechanics map">
+        <div class="route-line"></div>
+        <span class="map-pin map-pin-a"></span>
+        <span class="map-pin map-pin-b"></span>
+        <span class="map-pin map-pin-c"></span>
+        <div class="eta-card">
+          <strong id="bestEta">12 min</strong>
+          <span>fastest arrival</span>
+        </div>
+      </section>
+
+      <section class="section-block" id="nearby">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nearby matches</p>
+            <h2>Choose your mechanic</h2>
+          </div>
+          <button class="text-button" type="button" id="sortButton">Best match</button>
+        </div>
+        <div class="mechanic-list" id="mechanicList"></div>
+      </section>
+
+      <section class="section-block" id="activity">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Live request</p>
+            <h2>Your booking</h2>
+          </div>
+        </div>
+        <div class="booking-summary" id="bookingSummary">
+          <p>Select a service and mechanic to build your roadside request.</p>
+        </div>
+      </section>
+
+      <section class="section-block" id="support">
+        <div class="support-band">
+          <div>
+            <p class="eyebrow">Safety support</p>
+            <h2>Need urgent help?</h2>
+            <p>Call emergency services first if anyone is hurt or the vehicle is in traffic.</p>
+          </div>
+          <button class="secondary-action" type="button">Contact support</button>
+        </div>
+      </section>
+
+      <section class="section-block settings-screen" id="settings">
+        <div class="settings-hero">
+          <div class="settings-avatar" id="settingsAvatar">JR</div>
+          <div>
+            <p class="eyebrow">Account</p>
+            <h2 id="settingsName">Jordan Rivera</h2>
+            <p id="settingsEmail">driver@mechgo.app</p>
+          </div>
+        </div>
+
+        <div class="settings-list" aria-label="Settings">
+          <article class="setting-card">
+            <div>
+              <strong>Saved vehicle</strong>
+              <span>2018 Honda Accord · Plate saved</span>
+            </div>
+            <button class="text-button" type="button">Edit</button>
+          </article>
+          <article class="setting-card">
+            <div>
+              <strong>Payment</strong>
+              <span>Visa ending 4242 · Apple Pay ready</span>
+            </div>
+            <button class="text-button" type="button">Manage</button>
+          </article>
+          <article class="setting-card">
+            <div>
+              <strong>Notifications</strong>
+              <span>ETA, mechanic chat, receipt, support updates</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked />
+              <span></span>
+            </label>
+          </article>
+          <article class="setting-card">
+            <div>
+              <strong>Location access</strong>
+              <span>Use precise location for nearby mechanics</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked />
+              <span></span>
+            </label>
+          </article>
+          <article class="setting-card">
+            <div>
+              <strong>Emergency contact</strong>
+              <span>Add someone MechGo can notify during a roadside incident</span>
+            </div>
+            <button class="text-button" type="button">Add</button>
+          </article>
+          <article class="setting-card">
+            <div>
+              <strong>Security</strong>
+              <span>Password, Face ID, trusted devices</span>
+            </div>
+            <button class="text-button" type="button">Open</button>
+          </article>
+        </div>
+
+        <button class="secondary-action signout-action" type="button" id="signOutButton">Sign out</button>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary" hidden>
+      <a class="is-active" href="#top" data-nav="home">
+        <span class="nav-home"></span>
+        <strong>Home</strong>
+      </a>
+      <a href="#nearby" data-nav="nearby">
+        <span class="nav-search"></span>
+        <strong>Nearby</strong>
+      </a>
+      <a href="#activity" data-nav="activity">
+        <span class="nav-receipt"></span>
+        <strong>Booking</strong>
+      </a>
+      <a href="#support" data-nav="support">
+        <span class="nav-shield"></span>
+        <strong>Support</strong>
+      </a>
+      <a href="#settings" data-nav="settings">
+        <span class="nav-settings"></span>
+        <strong>Settings</strong>
+      </a>
+    </nav>
+
+    <div class="checkout-bar" id="checkoutBar" hidden>
+      <div>
+        <strong id="checkoutTitle">Ready to request?</strong>
+        <span id="checkoutMeta">Confirm your roadside details</span>
+      </div>
+      <button class="primary-action" type="button" id="requestButton">Request</button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
